@@ -4062,7 +4062,7 @@
 					id = 10,
 					type = "text",
 					icon = "ui/icons/special.png",
-					text = "Gain +7 to all stats if this unit is the furthest forward in the party."
+					text = "Gain +7 to all stats while standing alone: no ally adjacent and at most one ally within 2 tiles (same as Lone Wolf)."
 				});
 				return ret;
 			}
@@ -4074,30 +4074,35 @@
 					id = 10,
 					type = "text",
 					icon = "ui/icons/special.png",
-					text = "Gain +7 to all stats if this unit is the furthest forward in the party."
+					text = "Gain +7 to all stats while standing alone: no ally adjacent and at most one ally within 2 tiles (same as Lone Wolf)."
 				});
 				return ret;
 			}	
 
 			q.onUpdate = @(__original) function( _properties )
 			{
-				if(this.getContainer().getActor().isPlacedOnMap() && this.getContainer().getActor().getTile() != null)
+				// Changed (local edit): the bonus uses Reforged's Lone Wolf position rule instead of "furthest forward":
+				// no ally adjacent, and at most one ally exactly 2 tiles away.
+				local actor = this.getContainer().getActor();
+				if (actor.isPlacedOnMap() && actor.getTile() != null)
 				{
-					local furthestForward = true;
-					local tile = this.getContainer().getActor().getTile();
-					local xPos = tile.Pos.X;
-					local roster = this.World.getPlayerRoster().getAll()
-					foreach( ally in roster )
+					local isAlone = true;
+					local myTile = actor.getTile();
+					local alliesAtTwo = 0;
+					foreach (ally in ::Tactical.Entities.getInstancesOfFaction(actor.getFaction()))
 					{
-						if (ally.isPlacedOnMap() && ally.getID() != this.getContainer().getActor().getID() && ally.getTile() != null)
+						if (ally.getID() == actor.getID() || !ally.isPlacedOnMap())
+							continue;
+						local dist = ally.getTile().getDistanceTo(myTile);
+						if (dist == 1)
 						{
-							if(ally.getTile().Pos.X >= xPos)
-							{
-								furthestForward = false;
-							}
-						}	
+							isAlone = false;
+							break;
+						}
+						if (dist == 2)
+							alliesAtTwo++;
 					}
-					if(furthestForward)
+					if (isAlone && alliesAtTwo <= 1)
 					{
 						_properties.Stamina += 7;
 						_properties.Bravery += 7;
