@@ -4062,7 +4062,7 @@
 					id = 10,
 					type = "text",
 					icon = "ui/icons/special.png",
-					text = "Gain +7 to all stats while standing alone: no ally adjacent and at most one ally within 2 tiles (same as Lone Wolf)."
+					text = "Gain +7 to all stats while no ally is adjacent (same as Lone Wolf)."
 				});
 				return ret;
 			}
@@ -4074,35 +4074,31 @@
 					id = 10,
 					type = "text",
 					icon = "ui/icons/special.png",
-					text = "Gain +7 to all stats while standing alone: no ally adjacent and at most one ally within 2 tiles (same as Lone Wolf)."
+					text = "Gain +7 to all stats while no ally is adjacent (same as Lone Wolf)."
 				});
 				return ret;
 			}	
 
 			q.onUpdate = @(__original) function( _properties )
 			{
-				// Changed (local edit): the bonus uses Reforged's Lone Wolf position rule instead of "furthest forward":
-				// no ally adjacent, and at most one ally exactly 2 tiles away.
+				// Changed (local edit): the bonus applies while no ally is adjacent (Okrane's Lone Wolf rule)
+				// instead of "furthest forward".
 				local actor = this.getContainer().getActor();
 				if (actor.isPlacedOnMap() && actor.getTile() != null)
 				{
 					local isAlone = true;
 					local myTile = actor.getTile();
-					local alliesAtTwo = 0;
 					foreach (ally in ::Tactical.Entities.getInstancesOfFaction(actor.getFaction()))
 					{
 						if (ally.getID() == actor.getID() || !ally.isPlacedOnMap())
 							continue;
-						local dist = ally.getTile().getDistanceTo(myTile);
-						if (dist == 1)
+						if (ally.getTile().getDistanceTo(myTile) == 1)
 						{
 							isAlone = false;
 							break;
 						}
-						if (dist == 2)
-							alliesAtTwo++;
 					}
-					if (isAlone && alliesAtTwo <= 1)
+					if (isAlone)
 					{
 						_properties.Stamina += 7;
 						_properties.Bravery += 7;

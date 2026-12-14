@@ -15,7 +15,7 @@ Based on **Background Bonuses 1.16.1**.
 
 | Background | Original | This version |
 |---|---|---|
-| **Champion** | +7 to all stats if this bro is the furthest forward in the party | +7 to all stats while standing alone, under the same rule as Lone Wolf: **no ally adjacent and at most one ally within 2 tiles** |
+| **Champion** | +7 to all stats if this bro is the furthest forward in the party | +7 to all stats while **no ally is adjacent** (same rule as Lone Wolf in Okrane's Nutty Balance) |
 
 Everything else is unchanged.
 
